@@ -1,50 +1,89 @@
 .home-hero {
-  min-height: 60vh;
+  min-height: calc(100vh - 80px); /* Account for navbar height */
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(120deg, #5a4ff3 0%, #8f6fff 100%);
-  color: #fff;
   text-align: center;
-  padding: 4rem 2rem 2rem 2rem;
+  padding: 4rem 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Background animated glow */
+.home-hero::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 60vw;
+  height: 60vw;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.4) 0%, rgba(2ec, 72, 153, 0) 70%);
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: pulseGlow 8s infinite alternate;
+}
+
+@keyframes pulseGlow {
+  0% { opacity: 0.5; transform: translate(-50%, -50%) scale(0.8); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+}
+
+.hero-content {
+  max-width: 800px;
+  padding: 4rem 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: fadeUp 1s ease-out;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .home-hero h1 {
-  font-size: 2.8rem;
-  margin-bottom: 1rem;
-  font-weight: 700;
+  font-size: 4rem;
+  margin-bottom: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  background: linear-gradient(to right, #ffffff, #a5b4fc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .home-hero p {
-  font-size: 1.2rem;
-  margin-bottom: 2rem;
+  font-size: 1.25rem;
+  margin-bottom: 2.5rem;
+  color: var(--text-muted);
+  font-weight: 400;
+  max-width: 600px;
+  line-height: 1.6;
 }
 
 .hero-buttons {
   display: flex;
-  gap: 1.2rem;
+  gap: 1.5rem;
   justify-content: center;
 }
 
-.btn {
-  padding: 0.7rem 2rem;
-  border: none;
-  border-radius: 6px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  background: #fff;
-  color: #5a4ff3;
-  transition: background 0.2s, color 0.2s;
-  box-shadow: 0 2px 8px rgba(90,79,243,0.08);
+.hero-buttons .btn {
+  padding: 1rem 2.5rem;
+  font-size: 1.1rem;
 }
 
-.btn.gradient {
-  background: linear-gradient(90deg, #5a4ff3 0%, #8f6fff 100%);
-  color: #fff;
-}
-
-.btn.gradient:hover {
-  background: linear-gradient(90deg, #8f6fff 0%, #5a4ff3 100%);
-} 
+@media (max-width: 768px) {
+  .home-hero h1 {
+    font-size: 2.5rem;
+  }
+  .home-hero p {
+    font-size: 1.1rem;
+  }
+  .hero-content {
+    padding: 2rem 1rem;
+  }
+}

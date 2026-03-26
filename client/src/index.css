@@ -1,9 +1,95 @@
+:root {
+  /* Majestic Blue Mountain Palette */
+  --blue-darkest: #0d243a;
+  --blue-medium: #17538a;
+  --blue-steel: #6a98c4;
+  --blue-light: #9ec4ec;
+  --blue-white: #f0f2f5;
+
+  --surface-color: rgba(13, 36, 58, 0.65);
+  --surface-border: rgba(106, 152, 196, 0.3);
+  --text-main: #f0f2f5;
+  --text-muted: #9ec4ec;
+  
+  --primary: #6a98c4;
+  --primary-hover: #9ec4ec;
+  --accent: #17538a;
+  --accent-hover: #0d243a;
+  
+  --success: #10b981;
+  --danger: #ef4444;
+
+  --font-sans: 'Inter', sans-serif;
+  --font-display: 'Outfit', sans-serif;
+
+  --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 20px 40px -5px rgba(0, 0, 0, 0.5), 0 10px 15px -5px rgba(0, 0, 0, 0.3);
+  --shadow-glow: 0 0 30px rgba(106, 152, 196, 0.4);
+  
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 30px;
+  --radius-full: 9999px;
+}
+
 body {
   margin: 0;
-  font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
-  background: linear-gradient(120deg, #aab6ff 0%, #e0e7ff 100%);
+  font-family: var(--font-sans);
+  background: linear-gradient(-45deg, #0d243a, #17538a, #0a192f, #112240);
+  background-size: 400% 400%;
+  animation: crazyGradient 15s ease infinite;
+  background-attachment: fixed;
   min-height: 100vh;
-  color: #222;
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  position: relative;
+}
+
+@keyframes crazyGradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Crazy majestic glowing orbs */
+body::before {
+  content: '';
+  position: fixed;
+  top: -10vh; left: -10vw; width: 50vw; height: 50vw;
+  background: radial-gradient(circle, rgba(106,152,196,0.15) 0%, transparent 70%);
+  border-radius: 50%;
+  z-index: 0;
+  animation: floatOrb1 25s infinite alternate ease-in-out;
+  pointer-events: none;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  bottom: -20vh; right: -10vw; width: 60vw; height: 60vw;
+  background: radial-gradient(circle, rgba(23,83,138,0.2) 0%, transparent 60%);
+  border-radius: 50%;
+  z-index: 0;
+  animation: floatOrb2 30s infinite alternate ease-in-out;
+  pointer-events: none;
+}
+
+@keyframes floatOrb1 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(40vw, 30vh) scale(1.5); }
+}
+@keyframes floatOrb2 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-30vw, -40vh) scale(1.3); }
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  margin-top: 0;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
 }
 
 * {
@@ -13,18 +99,74 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+  transition: color 0.3s ease;
 }
 
 button:focus, input:focus, select:focus, textarea:focus {
-  outline: none;
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  background: #f4f6fb;
+  width: 10px;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #e0e0e0;
-  border-radius: 8px;
+  background: rgba(106, 152, 196, 0.4);
+  border-radius: 10px;
+  border: 1px solid #0d243a;
 }
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+/* Glassmorphism Util */
+.glass-panel {
+  background: var(--surface-color);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--surface-border);
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-lg);
+  position: relative;
+  z-index: 1;
+}
+
+/* Global button styles */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-full);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  z-index: 2;
+}
+
+.btn.gradient {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--blue-medium) 100%);
+  color: white;
+  box-shadow: var(--shadow-glow);
+}
+
+.btn.gradient:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 10px 30px rgba(106, 152, 196, 0.6);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+

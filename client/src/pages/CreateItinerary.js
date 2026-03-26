@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import './CreateItinerary.css';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import { format, addDays, differenceInCalendarDays } from 'date-fns';
+import { format } from 'date-fns';
 
 const initialActivity = {
   day: '',
@@ -33,7 +33,6 @@ const CreateItinerary = () => {
   const [activityError, setActivityError] = useState('');
   const [editTripIdx, setEditTripIdx] = useState(null);
 
-  // On mount, check if editing a trip
   useEffect(() => {
     const editTrip = JSON.parse(localStorage.getItem('editTrip') || 'null');
     if (editTrip) {
@@ -48,7 +47,7 @@ const CreateItinerary = () => {
       setActivities(
         (editTrip.activities || []).map(a => ({
           ...a,
-          dateTime: a.dateTime ? new Date(a.dateTime) : null,
+          dateTime: a.dateTime || a.datetime ? new Date(a.dateTime || a.datetime) : null,
           activity: a.activity || a.name || ''
         }))
       );
@@ -57,35 +56,14 @@ const CreateItinerary = () => {
     }
   }, []);
 
-  // Validation helpers
   const isTripValid = trip.name && trip.startPlace && trip.endPlace && trip.startDate && trip.endDate;
-  const isActivityValid = activity.day && activity.dateTime && activity.activity && activity.transport && activity.location && activity.stay;
+  const isActivityValid = activity.activity && activity.location;
 
-  // Handle trip field changes
-  const handleTripChange = (e) => {
-    setTrip({ ...trip, [e.target.name]: e.target.value });
-    setTripError('');
-  };
+  const handleTripChange = (e) => setTrip({ ...trip, [e.target.name]: e.target.value });
+  const handleTripDateChange = (date, field) => setTrip({ ...trip, [field]: date });
+  const handleActivityChange = (e) => setActivity({ ...activity, [e.target.name]: e.target.value });
+  const handleActivityDateChange = (date) => setActivity({ ...activity, dateTime: date });
 
-  // Handle date changes for trip
-  const handleTripDateChange = (date, field) => {
-    setTrip({ ...trip, [field]: date });
-    setTripError('');
-  };
-
-  // Handle activity field changes
-  const handleActivityChange = (e) => {
-    setActivity({ ...activity, [e.target.name]: e.target.value });
-    setActivityError('');
-  };
-
-  // Handle date-time change for activity
-  const handleActivityDateChange = (date) => {
-    setActivity({ ...activity, dateTime: date });
-    setActivityError('');
-  };
-
-  // Add or update activity
   const handleAddActivity = () => {
     if (isActivityValid) {
       if (editingActivityIdx !== null) {
@@ -94,260 +72,141 @@ const CreateItinerary = () => {
         setActivities(updated);
         setEditingActivityIdx(null);
       } else {
-        setActivities([...activities, activity]);
+        setActivities([...activities, activity].sort((a,b) => (a.dateTime || 0) - (b.dateTime || 0)));
       }
       setActivity(initialActivity);
       setActivityError('');
     } else {
-      setActivityError('Please fill all activity fields.');
+      setActivityError('Activity name and location are required.');
     }
   };
 
-  // Edit activity
   const handleEditActivity = (idx) => {
     setActivity(activities[idx]);
     setEditingActivityIdx(idx);
-    setStep(2);
   };
 
-  // Delete activity
   const handleDeleteActivity = (idx) => {
     const updated = [...activities];
     updated.splice(idx, 1);
     setActivities(updated);
   };
 
-  // Go to next step if trip is valid
   const handleNext = (e) => {
     e.preventDefault();
-    if (isTripValid) {
-      setStep(2);
-      setTripError('');
-    } else {
-      setTripError('Please fill all required fields.');
-    }
+    if (isTripValid) { setStep(2); setTripError(''); } 
+    else { setTripError('Please fill all required trip fields.'); }
   };
 
-  // Go to day-to-day planner
-  const handleToPlanner = (e) => {
-    e.preventDefault();
-    setStep(3);
-  };
-
-  // Go back to trip details
-  const handleBack = () => {
-    setStep(step === 2 ? 1 : 2);
-    setEditingActivityIdx(null);
-    setActivity(initialActivity);
-  };
-
-  // Save trip and activities
   const handleSave = async (e) => {
     e.preventDefault();
-    if (activities.length === 0) {
-      setActivityError('Add at least one activity before saving.');
-      return;
-    }
     setSaving(true);
     const tripsData = JSON.parse(localStorage.getItem('trips') || '[]');
     const tripObj = {
-      tripName: trip.name,
-      startPlace: trip.startPlace,
-      endPlace: trip.endPlace,
-      startDate: trip.startDate,
-      endDate: trip.endDate,
-      description: trip.description,
-      activities: activities.map(a => ({
-        ...a,
-        name: a.activity,
-        datetime: a.dateTime
-      }))
+      tripName: trip.name, startPlace: trip.startPlace, endPlace: trip.endPlace,
+      startDate: trip.startDate, endDate: trip.endDate, description: trip.description,
+      activities: activities.map(a => ({ ...a, name: a.activity, datetime: a.dateTime }))
     };
-    if (editTripIdx !== null && tripsData[editTripIdx]) {
-      tripsData[editTripIdx] = tripObj;
-    } else {
-      tripsData.push(tripObj);
-    }
+    if (editTripIdx !== null && tripsData[editTripIdx]) tripsData[editTripIdx] = tripObj;
+    else tripsData.push(tripObj);
     localStorage.setItem('trips', JSON.stringify(tripsData));
-    setTimeout(() => {
-      setSaving(false);
-      navigate('/dashboard');
-    }, 1000);
+    setTimeout(() => { setSaving(false); navigate('/dashboard'); }, 800);
   };
-
-  // Generate days for planner
-  const getDaysArray = () => {
-    if (!trip.startDate || !trip.endDate) return [];
-    const days = [];
-    const totalDays = differenceInCalendarDays(trip.endDate, trip.startDate) + 1;
-    for (let i = 0; i < totalDays; i++) {
-      days.push(addDays(trip.startDate, i));
-    }
-    return days;
-  };
-
-  // Activities grouped by day (date string)
-  const activitiesByDay = {};
-  activities.forEach((a, idx) => {
-    if (a.dateTime) {
-      const dayStr = format(a.dateTime, 'yyyy-MM-dd');
-      if (!activitiesByDay[dayStr]) activitiesByDay[dayStr] = [];
-      activitiesByDay[dayStr].push({ ...a, idx });
-    }
-  });
 
   return (
     <div className="create-itinerary-container">
-      <h2 className="create-itinerary-title">Create Trip</h2>
-      {step === 1 && (
-        <form className="create-itinerary-form" onSubmit={handleNext}>
-          <label>
-            Trip Name *
-            <input name="name" aria-label="Trip Name" value={trip.name} onChange={handleTripChange} required placeholder="e.g. Summer Vacation" />
-          </label>
-          <label>
-            Start Place *
-            <input name="startPlace" aria-label="Start Place" value={trip.startPlace} onChange={handleTripChange} required placeholder="e.g. Bangalore" />
-          </label>
-          <label>
-            End Place *
-            <input name="endPlace" aria-label="End Place" value={trip.endPlace} onChange={handleTripChange} required placeholder="e.g. Goa" />
-          </label>
-          <label>
-            Start Date *
-            <DatePicker
-              selected={trip.startDate}
-              onChange={date => handleTripDateChange(date, 'startDate')}
-              dateFormat="MM/dd/yyyy"
-              placeholderText="Select start date"
-              className="create-itinerary-datepicker"
-              aria-label="Start Date"
-              required
-            />
-          </label>
-          <label>
-            End Date *
-            <DatePicker
-              selected={trip.endDate}
-              onChange={date => handleTripDateChange(date, 'endDate')}
-              dateFormat="MM/dd/yyyy"
-              placeholderText="Select end date"
-              className="create-itinerary-datepicker"
-              aria-label="End Date"
-              required
-            />
-          </label>
-          <label>
-            Description
-            <textarea name="description" aria-label="Description" value={trip.description} onChange={handleTripChange} placeholder="Describe your trip plans, goals, or any special notes..." />
-          </label>
-          {tripError && <div style={{ color: 'red', marginTop: 4 }}>{tripError}</div>}
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <button type="submit" className="create-itinerary-btn-main" disabled={!isTripValid}>Next</button>
-          </div>
-        </form>
-      )}
-      {step === 2 && (
-        <form className="create-itinerary-form" onSubmit={handleSave}>
-          <h3 className="create-itinerary-activities-title">Activities & Itinerary</h3>
-          <div className="create-itinerary-activity-fields">
-            <div>
-              <label>Day
-                <select
-                  name="day"
-                  aria-label="Day"
-                  value={activity.day}
-                  onChange={handleActivityChange}
-                  required
-                  className="create-itinerary-day-select"
-                  disabled={!trip.startDate || !trip.endDate}
-                >
-                  <option value="">Select day</option>
-                  {trip.startDate && trip.endDate && (() => {
-                    const days = [];
-                    const totalDays = Math.max(1, Math.floor((trip.endDate - trip.startDate) / (1000 * 60 * 60 * 24)) + 1);
-                    for (let i = 1; i <= totalDays; i++) {
-                      days.push(<option key={i} value={`Day ${i}`}>{`Day ${i}`}</option>);
-                    }
-                    return days;
-                  })()}
-                </select>
+      
+      {/* LEFT SIDE: Input Forms */}
+      <div className="create-itinerary-left">
+        {step === 1 ? (
+          <form className="create-itinerary-form" onSubmit={handleNext}>
+            <h2 className="create-itinerary-title">Trip Settings</h2>
+            <label>Trip Name *
+              <input name="name" value={trip.name} onChange={handleTripChange} required placeholder="e.g. Kyoto Getaway" />
+            </label>
+            <label>Origin *
+              <input name="startPlace" value={trip.startPlace} onChange={handleTripChange} required placeholder="Departure City" />
+            </label>
+            <label>Destination *
+              <input name="endPlace" value={trip.endPlace} onChange={handleTripChange} required placeholder="Arrival City" />
+            </label>
+            <label>Dates *
+              <div style={{display:'flex', gap:'1rem'}}>
+                <DatePicker selected={trip.startDate} onChange={date => handleTripDateChange(date, 'startDate')} dateFormat="MM/dd/yyyy" placeholderText="Start Date" className="create-itinerary-datepicker" required />
+                <DatePicker selected={trip.endDate} onChange={date => handleTripDateChange(date, 'endDate')} dateFormat="MM/dd/yyyy" placeholderText="End Date" className="create-itinerary-datepicker" required minDate={trip.startDate} />
+              </div>
+            </label>
+            <label>Trip Description
+              <textarea name="description" value={trip.description} onChange={handleTripChange} placeholder="Describe the vibe of this trip..." />
+            </label>
+            {tripError && <div style={{ color: 'var(--danger)', marginTop: '0.5rem' }}>{tripError}</div>}
+            <button type="submit" className="create-itinerary-btn-main" disabled={!isTripValid}>Save & Continue to Itinerary</button>
+          </form>
+        ) : (
+          <form className="create-itinerary-form" onSubmit={handleSave}>
+            <h2 className="create-itinerary-title">Build Itinerary</h2>
+            <div className="create-itinerary-activity-fields">
+              <label>Activity Name *
+                <input name="activity" value={activity.activity} onChange={handleActivityChange} placeholder="e.g. Fushimi Inari Shrine" />
               </label>
-            </div>
-            <div>
+              <label>Location *
+                <input name="location" value={activity.location} onChange={handleActivityChange} placeholder="e.g. Kyoto, Japan" />
+              </label>
               <label>Date & Time
-                <DatePicker
-                  selected={activity.dateTime}
-                  onChange={date => {
-                    handleActivityDateChange(date);
-                    // Auto-calculate day number
-                    if (trip.startDate && date) {
-                      const dayNum = Math.floor((date - trip.startDate) / (1000 * 60 * 60 * 24)) + 1;
-                      setActivity(prev => ({ ...prev, day: dayNum > 0 ? `Day ${dayNum}` : '' }));
-                    }
-                  }}
-                  showTimeSelect
-                  timeFormat="hh:mm aa"
-                  timeIntervals={30}
-                  dateFormat="MM/dd/yyyy, h:mm aa"
-                  placeholderText="Select date & time"
-                  className="create-itinerary-datepicker"
-                  aria-label="Date & Time"
-                  required
-                  minDate={trip.startDate}
-                  maxDate={trip.endDate}
-                />
+                <DatePicker selected={activity.dateTime} onChange={handleActivityDateChange} showTimeSelect dateFormat="MM/dd/yyyy, h:mm aa" placeholderText="Select Time" className="create-itinerary-datepicker" minDate={trip.startDate} maxDate={trip.endDate} />
               </label>
-            </div>
-            <div>
-              <label>Activity
-                <input name="activity" aria-label="Activity" value={activity.activity} onChange={handleActivityChange} placeholder="e.g. Rafting" />
-              </label>
-            </div>
-            <div>
               <label>Mode of Transport
-                <input name="transport" aria-label="Mode of Transport" value={activity.transport} onChange={handleActivityChange} placeholder="e.g. Train" />
+                <input name="transport" value={activity.transport} onChange={handleActivityChange} placeholder="e.g. Train, Walk" />
               </label>
-            </div>
-            <div>
-              <label>Location
-                <input name="location" aria-label="Location" value={activity.location} onChange={handleActivityChange} placeholder="e.g. Dandeli" />
+              <label>Stay / Hotel
+                <input name="stay" value={activity.stay} onChange={handleActivityChange} placeholder="Accommodation" />
               </label>
+              <button type="button" className="create-itinerary-btn-main" style={{background: 'var(--primary)', marginTop:'0.5rem'}} onClick={handleAddActivity} disabled={!isActivityValid}>
+                {editingActivityIdx !== null ? '✓ Update Activity' : '+ Add to Timeline'}
+              </button>
+              {activityError && <div style={{ color: 'var(--danger)', marginTop: '0.5rem' }}>{activityError}</div>}
             </div>
-            <div>
-              <label>Stay
-                <input name="stay" aria-label="Stay" value={activity.stay} onChange={handleActivityChange} placeholder="e.g. Hotel Name, Airbnb, etc." />
-              </label>
+            <div style={{display:'flex', gap:'1rem', marginTop:'2rem'}}>
+              <button type="button" className="create-itinerary-btn-secondary" style={{flex:1}} onClick={() => setStep(1)}>Back to Settings</button>
+              <button type="submit" className="create-itinerary-btn-main" style={{flex:1, margin:0}} disabled={saving}>{saving ? 'Finalizing...' : 'Complete Trip'}</button>
             </div>
-            <button type="button" className="create-itinerary-btn-add" onClick={handleAddActivity} disabled={!isActivityValid}>{editingActivityIdx !== null ? 'Update Activity' : '+ Add Activity'}</button>
-          </div>
-          {activityError && <div style={{ color: 'red', marginBottom: 8 }}>{activityError}</div>}
-          <div className="create-itinerary-activity-list">
-            {activities.length === 0 && <div style={{ color: '#888' }}>No activities added yet.</div>}
+          </form>
+        )}
+      </div>
+
+      {/* RIGHT SIDE: Live Timeline Preview */}
+      <div className="create-itinerary-right">
+        <h2 className="timeline-header">{trip.name || 'Your Journey'}</h2>
+        {activities.length === 0 ? (
+          <div className="timeline-empty">Add activities on the left to watch your journey timeline build in real-time.</div>
+        ) : (
+          <div className="timeline">
             {activities.map((a, idx) => (
-              <li key={idx} style={{listStyle:'none',margin:'18px 0',padding:0}}>
-                <div style={{background:'#f9f9ff',borderRadius:10,padding:'18px 20px',boxShadow:'0 2px 8px #8b5cf611',display:'flex',flexDirection:'column',gap:8}}>
-                  <div><span className="create-itinerary-activity-label">Activity:</span> {a.activity}</div>
-                  <div><span className="create-itinerary-activity-label">Date & Time:</span> {a.dateTime ? format(a.dateTime, 'MM/dd/yyyy, h:mm aa') : ''}</div>
-                  <div><span className="create-itinerary-activity-label">Mode of Transport:</span> {a.transport}</div>
-                  <div><span className="create-itinerary-activity-label">Location:</span> {a.location}</div>
-                  <div><span className="create-itinerary-activity-label">Stay:</span> {a.stay}</div>
-                  <div style={{display:'flex',justifyContent:'flex-end',gap:12,marginTop:8}}>
-                    <button type="button" className="create-itinerary-btn-secondary edit" onClick={() => handleEditActivity(idx)}>Edit</button>
-                    <button type="button" className="create-itinerary-btn-secondary delete" onClick={() => handleDeleteActivity(idx)}>Delete</button>
+              <div className="timeline-item" key={idx}>
+                <div className="timeline-dot"></div>
+                <div className="timeline-content">
+                  <div className="timeline-time">
+                    {a.dateTime ? format(a.dateTime, 'MMM do, yyyy - h:mm a') : 'Unscheduled'}
+                  </div>
+                  <div className="timeline-title">{a.activity}</div>
+                  <div className="timeline-details">
+                    <span><b>📍 Location:</b> {a.location}</span>
+                    {a.transport && <span><b>🚌 Transport:</b> {a.transport}</span>}
+                    {a.stay && <span><b>🏨 Stay:</b> {a.stay}</span>}
+                  </div>
+                  <div className="timeline-actions">
+                    <button className="timeline-btn edit" onClick={() => handleEditActivity(idx)}>Edit</button>
+                    <button className="timeline-btn delete" onClick={() => handleDeleteActivity(idx)}>Remove</button>
                   </div>
                 </div>
-              </li>
+              </div>
             ))}
           </div>
-          <div className="create-itinerary-btn-group">
-            <button type="button" className="create-itinerary-btn-secondary" onClick={handleBack}>Back</button>
-            <button type="submit" className="create-itinerary-btn-main" disabled={saving}>{saving ? 'Saving...' : 'Create Trip'}</button>
-          </div>
-        </form>
-      )}
+        )}
+      </div>
+
     </div>
   );
 };
 
-export default CreateItinerary; 
+export default CreateItinerary;

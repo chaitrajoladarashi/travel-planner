@@ -42,21 +42,11 @@ app.post('/api/register', async (req, res) => {
   try {
     const existing = await User.findOne({ email });
     if (existing) return res.status(400).json({ message: 'Email already registered' });
-    // Generate OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes from now
-    // Hash password but do not verify yet
+    // Hash password and set verified directly (no OTP required)
     const hashed = await bcrypt.hash(password, 10);
-    const user = new User({ email, password: hashed, otp, otpExpires, isVerified: false });
+    const user = new User({ email, password: hashed, isVerified: true });
     await user.save();
-    // Send OTP email
-    await transporter.sendMail({
-      from: process.env.GMAIL_USER,
-      to: email,
-      subject: 'Your OTP for TravelPlanner Registration',
-      text: `Your OTP for registration is: ${otp}. It is valid for 10 minutes.`
-    });
-    res.status(201).json({ message: 'OTP sent to your email. Please verify to complete registration.' });
+    res.status(201).json({ message: 'Registered successfully. You can now log in.' });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }
@@ -69,7 +59,7 @@ app.post('/api/login', async (req, res) => {
   try {
     const user = await User.findOne({ email });
     if (!user) return res.status(400).json({ message: 'Invalid credentials' });
-    if (!user.isVerified) return res.status(400).json({ message: 'Please verify your email before logging in.' });
+    // OTP verification disabled (auto-verified on register)
     const match = await bcrypt.compare(password, user.password);
     if (!match) return res.status(400).json({ message: 'Invalid credentials' });
     const token = jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET || 'secret', { expiresIn: '1d' });

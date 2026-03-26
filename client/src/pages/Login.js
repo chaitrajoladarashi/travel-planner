@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import './Auth.css';
 
 const Login = () => {
@@ -40,9 +40,9 @@ const Login = () => {
         <label>Password</label>
         <input type="password" placeholder="Enter your password" value={password} onChange={e => setPassword(e.target.value)} required />
         <button className="btn gradient" type="submit" disabled={loading}>{loading ? 'Signing in...' : 'Sign In'}</button>
-        <div className="auth-link">Don't have an account? <a href="/register">Sign up here</a></div>
-        {error && <div style={{color: 'red', marginTop: '1rem'}}>{error}</div>}
+        {error && <div style={{color: '#ef4444', marginTop: '0.5rem', fontWeight: '500'}}>{error}</div>}
       </form>
+      <div className="auth-link">Don't have an account? <Link to="/register">Sign up here</Link></div>
     </div>
   );
 };

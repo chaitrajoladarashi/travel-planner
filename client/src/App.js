@@ -19,13 +19,7 @@ function ProtectedRoute({ children }) {
 }
 
 function App() {
-  // On every load, if not authenticated, redirect to Welcome
-  React.useEffect(() => {
-    const isAuthenticated = !!localStorage.getItem('token');
-    if (!isAuthenticated && window.location.pathname !== '/') {
-      window.location.replace('/');
-    }
-  }, []);
+  // Allow React Router to handle protected routes via <ProtectedRoute>
 
   return (
     <Router>

@@ -1,379 +1,304 @@
-.itinerary-container {
-  max-width: 900px;
-  margin: 2.5rem auto;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 4px 24px rgba(90,79,243,0.08);
-  padding: 2.5rem 2rem 2rem 2rem;
-}
-
-.itinerary-form, .activity-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  margin-bottom: 2rem;
-}
-
-.form-group {
-  flex: 1 1 220px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.form-group label {
-  color: #444;
-  font-weight: 500;
-}
-
-.form-group input, .form-group textarea, .form-group select {
-  padding: 0.7rem 1rem;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
-  font-size: 1rem;
-  outline: none;
-  transition: border 0.2s;
-}
-
-.form-group input:focus, .form-group textarea:focus, .form-group select:focus {
-  border: 1.5px solid #5a4ff3;
-}
-
-.btn.gradient {
-  background: linear-gradient(90deg, #5a4ff3 0%, #8f6fff 100%);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  padding: 0.7rem 2rem;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.btn.add-activity {
-  background: #5a4ff3;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  padding: 0.6rem 1.5rem;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  margin-top: 1.2rem;
-}
-
-.activities-section {
-  margin-top: 2.5rem;
-}
-
-.planned-activities {
-  margin-top: 1.5rem;
-  background: #f7f7ff;
-  border-radius: 8px;
-  padding: 1.2rem 1rem;
-  box-shadow: 0 2px 8px rgba(90,79,243,0.04);
-}
-
-.activity-day {
-  font-weight: 600;
-  color: #5a4ff3;
-  margin-top: 1rem;
-}
-
-.activity-item {
-  margin-left: 1.2rem;
-  margin-bottom: 0.7rem;
-  color: #444;
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-}
-
-.btn.delete {
-  background: #fff;
-  color: #f44336;
-  border: 1px solid #f44336;
-  border-radius: 6px;
-  padding: 0.3rem 0.7rem;
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-/* Container styles */
 .create-itinerary-container {
-  max-width: 700px;
-  margin: 40px auto;
-  background: #fff;
-  border-radius: 16px;
-  padding: 32px;
-  box-shadow: 0 2px 16px #0001;
+  max-width: 1400px;
+  width: 95%;
+  margin: 6rem auto 3rem auto;
+  animation: fadeUp 0.6s ease-out;
+  display: flex;
+  gap: 3rem;
+  align-items: flex-start;
+}
+
+.create-itinerary-left,
+.create-itinerary-right {
+  flex: 1;
+  background: var(--surface-color);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-xl);
+  padding: 3rem;
+  box-shadow: var(--shadow-lg);
+  min-height: 600px;
+}
+
+.create-itinerary-right {
+  position: sticky;
+  top: 7rem;
+  overflow-y: auto;
+  max-height: calc(100vh - 8rem);
 }
 
 .create-itinerary-title {
-  margin-bottom: 24px;
+  margin-bottom: 2rem;
   font-size: 2.2rem;
-  font-weight: 700;
-  color: #222;
+  font-weight: 800;
+  color: var(--text-main);
+  font-family: var(--font-display);
 }
 
 .create-itinerary-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 1.5rem;
 }
 
 .create-itinerary-form label {
-  font-weight: 500;
-  color: #333;
-  margin-bottom: 4px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 0.3rem;
+  font-size: 0.95rem;
 }
 
 .create-itinerary-form input,
-.create-itinerary-form textarea {
+.create-itinerary-form textarea,
+.create-itinerary-day-select,
+.create-itinerary-datepicker {
   width: 100%;
-  padding: 10px 12px;
-  border: 1.5px solid #d1d5db;
-  border-radius: 6px;
+  padding: 1rem 1.2rem;
+  background: rgba(13, 36, 58, 0.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: var(--radius-md) !important;
   font-size: 1rem;
-  margin-top: 4px;
-  transition: border 0.2s;
-  background: #fafaff;
+  color: var(--text-main) !important;
+  outline: none;
+  transition: all 0.3s ease;
 }
 
 .create-itinerary-form input:focus,
-.create-itinerary-form textarea:focus {
-  border: 1.5px solid #8b5cf6;
-  outline: none;
-  background: #f5f6ff;
+.create-itinerary-form textarea:focus,
+.create-itinerary-day-select:focus,
+.create-itinerary-datepicker:focus {
+  border-color: var(--primary) !important;
+  background: rgba(13, 36, 58, 0.8) !important;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+}
+
+.create-itinerary-form textarea {
+  min-height: 120px;
+  resize: vertical;
 }
 
 .create-itinerary-btn-main {
-  background: #8b5cf6;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
   color: #fff;
   border: none;
-  border-radius: 6px;
-  padding: 12px 36px;
+  border-radius: var(--radius-full);
+  padding: 1rem 2.5rem;
   font-weight: 600;
-  font-size: 18px;
+  font-size: 1.05rem;
   cursor: pointer;
-  margin-top: 32px;
-  transition: background 0.2s, box-shadow 0.2s;
-  box-shadow: 0 2px 8px #8b5cf633;
+  margin-top: 1.5rem;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-glow);
+  width: 100%;
 }
-.create-itinerary-btn-main:hover:not(:disabled),
-.create-itinerary-btn-main:focus:not(:disabled) {
-  background: #7c3aed;
-  box-shadow: 0 4px 16px #8b5cf655;
+
+.create-itinerary-btn-main:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4);
 }
+
 .create-itinerary-btn-main:disabled {
-  background: #d1c4e9;
-  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  box-shadow: none;
   cursor: not-allowed;
-  opacity: 0.7;
 }
 
 .create-itinerary-btn-secondary {
-  background: #fff;
-  color: #8b5cf6;
-  border: 2px solid #8b5cf6;
-  border-radius: 6px;
-  padding: 10px 24px;
+  background: transparent;
+  color: var(--text-main);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-full);
+  padding: 0.9rem 2rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
-  box-shadow: 0 2px 8px #8b5cf611;
-}
-.create-itinerary-btn-secondary:hover:not(:disabled),
-.create-itinerary-btn-secondary:focus:not(:disabled) {
-  background: #f5f6ff;
-  color: #7c3aed;
-  box-shadow: 0 4px 16px #8b5cf622;
-}
-.create-itinerary-btn-secondary:disabled {
-  color: #b39ddb;
-  border-color: #b39ddb;
-  cursor: not-allowed;
-  opacity: 0.7;
+  transition: all 0.3s ease;
 }
 
-.create-itinerary-activities-title {
-  margin-top: 0;
-  font-size: 1.3rem;
-  font-weight: 600;
-  color: #222;
-}
-
-.create-itinerary-activity-list {
-  margin-bottom: 24px;
-}
-.create-itinerary-activity-item {
-  background: #f5f6ff;
-  border-radius: 8px;
-  padding: 12px;
-  margin-bottom: 8px;
-  font-size: 1rem;
+.create-itinerary-btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--primary);
 }
 
 .create-itinerary-activity-fields {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-.create-itinerary-activity-fields > div {
-  flex: 1 1 180px;
-  min-width: 160px;
+  flex-direction: column;
+  gap: 1.2rem;
 }
 
-.create-itinerary-btn-add {
-  align-self: end;
-  background: #8b5cf6;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  padding: 8px 16px;
-  cursor: pointer;
-  height: 40px;
-  margin-top: 22px;
-  font-weight: 600;
-  transition: background 0.2s, box-shadow 0.2s;
-  box-shadow: 0 2px 8px #8b5cf633;
-}
-.create-itinerary-btn-add:hover:not(:disabled),
-.create-itinerary-btn-add:focus:not(:disabled) {
-  background: #7c3aed;
-  box-shadow: 0 4px 16px #8b5cf655;
-}
-.create-itinerary-btn-add:disabled {
-  background: #d1c4e9;
-  color: #fff;
-  cursor: not-allowed;
-  opacity: 0.7;
+.timeline-header {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--text-main);
+  font-family: var(--font-display);
+  margin-bottom: 2rem;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding-bottom: 1rem;
 }
 
-.create-itinerary-btn-group {
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-}
-
-/* Edit/Delete buttons in day-to-day planner */
-.create-itinerary-btn-secondary.edit {
-  color: #fff;
-  background: #6366f1;
-  border: 2px solid #6366f1;
-  margin-left: 8px;
-  font-weight: 600;
-  box-shadow: 0 2px 8px #6366f122;
-  transition: background 0.2s, color 0.2s, border 0.2s;
-}
-.create-itinerary-btn-secondary.edit:hover,
-.create-itinerary-btn-secondary.edit:focus {
-  background: #4338ca;
-  color: #fff;
-  border-color: #4338ca;
-}
-.create-itinerary-btn-secondary.delete {
-  color: #fff;
-  background: #ef4444;
-  border: 2px solid #ef4444;
-  margin-left: 8px;
-  font-weight: 600;
-  box-shadow: 0 2px 8px #ef444422;
-  transition: background 0.2s, color 0.2s, border 0.2s;
-}
-.create-itinerary-btn-secondary.delete:hover,
-.create-itinerary-btn-secondary.delete:focus {
-  background: #b91c1c;
-  color: #fff;
-  border-color: #b91c1c;
-}
-
-.create-itinerary-day-planner {
-  background: #f8f9ff;
-  border-radius: 18px;
-  padding: 32px 18px;
-  margin: 0 auto 32px auto;
-  box-shadow: 0 4px 24px #8b5cf611;
-  max-width: 700px;
-}
-
-.create-itinerary-day-card {
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 2px 12px #8b5cf622;
-  margin-bottom: 18px;
-  padding: 20px 24px;
-  transition: box-shadow 0.2s, border 0.2s;
-  border-left: 5px solid #8b5cf6;
-}
-.create-itinerary-day-card:hover {
-  box-shadow: 0 6px 24px #8b5cf655;
-  border-left: 5px solid #7c3aed;
-}
-
-.create-itinerary-day-title {
-  font-weight: 700;
-  color: #6c63ff;
-  font-size: 1.2rem;
-  margin-bottom: 8px;
-}
-
-.create-itinerary-day-no-activity {
-  color: #888;
+.timeline-empty {
+  color: var(--text-muted);
   font-style: italic;
-  margin-top: 6px;
+  font-size: 1.1rem;
 }
 
-.create-itinerary-activity-row {
+.timeline {
+  position: relative;
+  padding-left: 2rem;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(255,255,255,0.1);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 2.5rem;
+  animation: fadeUp 0.4s ease-out;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -2.4rem;
+  top: 0.4rem;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 3px solid var(--surface-color);
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+  z-index: 2;
+}
+
+.timeline-content {
+  background: rgba(13, 36, 58, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.timeline-content:hover {
+  background: rgba(13, 36, 58, 0.6);
+  border-color: rgba(139, 92, 246, 0.3);
+  transform: translateX(5px);
+}
+
+.timeline-time {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.timeline-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.5rem;
+  font-family: var(--font-display);
+}
+
+.timeline-details {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 10px 0 10px 0;
-  padding: 10px 0;
-  border-bottom: 1px solid #f0f0fa;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
 }
-.create-itinerary-activity-row:last-child {
-  border-bottom: none;
-}
-.create-itinerary-activity-detail {
-  flex: 1;
-  font-size: 1rem;
-  color: #222;
-}
-.create-itinerary-activity-label {
+
+.timeline-details span b {
+  color: var(--text-main);
   font-weight: 600;
-  color: #8b5cf6;
 }
 
-.create-itinerary-day-select {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1.5px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 1rem;
-  margin-top: 4px;
-  background: #fafaff;
-  color: #222;
-  transition: border 0.2s;
-}
-.create-itinerary-day-select:focus {
-  border: 1.5px solid #8b5cf6;
-  outline: none;
-  background: #f5f6ff;
-}
-.create-itinerary-day-select:disabled {
-  background: #f3f4f6;
-  color: #bdbdbd;
-  cursor: not-allowed;
+.timeline-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  padding-top: 1rem;
 }
 
-@media (max-width: 600px) {
+.timeline-btn {
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 0;
+}
+
+.timeline-btn.edit:hover { color: var(--primary); }
+.timeline-btn.delete:hover { color: var(--danger); }
+
+/* Custom Scrollbar for Right pane */
+.create-itinerary-right::-webkit-scrollbar { width: 6px; }
+.create-itinerary-right::-webkit-scrollbar-track { background: transparent; }
+.create-itinerary-right::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+
+/* React DatePicker Customization for dark mode */
+.react-datepicker {
+  background-color: #1e293b !important;
+  border: 1px solid var(--surface-border) !important;
+  font-family: var(--font-sans) !important;
+}
+
+.react-datepicker__header {
+  background-color: #0f172a !important;
+  border-bottom: 1px solid var(--surface-border) !important;
+}
+
+.react-datepicker__current-month,
+.react-datepicker-time__header,
+.react-datepicker__day-name {
+  color: var(--text-main) !important;
+}
+
+.react-datepicker__day {
+  color: var(--text-muted) !important;
+}
+
+.react-datepicker__day:hover {
+  background-color: rgba(139, 92, 246, 0.2) !important;
+  color: var(--text-main) !important;
+}
+
+.react-datepicker__day--selected,
+.react-datepicker__day--keyboard-selected {
+  background-color: var(--primary) !important;
+  color: #fff !important;
+}
+
+.react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box ul.react-datepicker__time-list li.react-datepicker__time-list-item {
+  background-color: #1e293b;
+  color: var(--text-muted);
+}
+.react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box ul.react-datepicker__time-list li.react-datepicker__time-list-item--selected {
+  background-color: var(--primary);
+  color: white;
+}
+.react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box ul.react-datepicker__time-list li.react-datepicker__time-list-item:hover {
+  background-color: rgba(139, 92, 246, 0.2);
+  color: var(--text-main);
+}
+
+@media (max-width: 992px) {
   .create-itinerary-container {
-    padding: 12px;
-  }
-  .create-itinerary-activity-fields {
     flex-direction: column;
-    gap: 8px;
   }
-} 
+  .create-itinerary-right {
+    position: static;
+    max-height: none;
+    width: 100%;
+  }
+}
