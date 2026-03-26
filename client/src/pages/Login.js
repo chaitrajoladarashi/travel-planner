@@ -14,7 +14,7 @@ const Login = () => {
     setError('');
     setLoading(true);
     try {
-      const res = await fetch('/api/login', {
+      const res = await fetch('http://43.205.142.109:5000/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
